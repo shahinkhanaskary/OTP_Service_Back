@@ -1,0 +1,53 @@
+# Local development dependencies only (NFR-DEP-001). No application container here; run the app with
+#   OTP_ROLE=api SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
+# All ports are bound to loopback. Credentials below are dev-only placeholders, never reused elsewhere.
+# Image tags: floating tags for P0 development, see docs/versions.md for the re-check status.
+name: otp-dev
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: otp
+      POSTGRES_USER: otp_dev_admin
+      POSTGRES_PASSWORD: otp_dev_only_change_me
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U otp_dev_admin -d otp"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  valkey:
+    image: valkey/valkey:9
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  rabbitmq:
+    image: rabbitmq:4.4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: otp_dev
+      RABBITMQ_DEFAULT_PASS: otp_dev_only_change_me
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: dev_admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: otp_dev_only_change_me
+    ports:
+      - "127.0.0.1:8180:8080"

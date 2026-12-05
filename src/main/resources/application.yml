@@ -1,0 +1,59 @@
+# Layer 1: safe defaults shipped in the image (NFR-DEP-002).
+# Layer 2: environment (OTP_* variables, Compose env file). Layer 3: secrets as files (Docker secrets, configtree below).
+# Layer 4: run-time settings in the database (Admin API) arrive in M1 and later.
+spring:
+  application:
+    name: otp-service
+  config:
+    # Docker/Compose secrets: one file per secret, file name = property name (for example OTP_DB_PASSWORD). Optional.
+    import: "optional:configtree:${OTP_SECRETS_DIR:/run/secrets}/"
+  datasource:
+    url: ${OTP_DB_URL:jdbc:postgresql://localhost:5433/otp}
+    username: ${OTP_DB_USER:otp_app}
+    password: ${OTP_DB_PASSWORD:}
+    hikari:
+      # Start even if PostgreSQL is down: liveness stays UP, readiness goes DOWN (FR-OBS-006).
+      initialization-fail-timeout: -1
+      connection-timeout: 3000
+      validation-timeout: 2000
+      maximum-pool-size: ${OTP_DB_POOL_SIZE:10}
+  web:
+    resources:
+      add-mappings: false
+
+server:
+  port: ${OTP_HTTP_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+    include-binding-errors: never
+
+otp:
+  role: ${OTP_ROLE:}   # api | worker | admin. Empty or unknown stops the start-up (OtpProperties).
+
+management:
+  server:
+    # Internal-only port (FR-OBS-006). Secure default is loopback; the container image sets OTP_MANAGEMENT_BIND=0.0.0.0
+    # and Compose / the firewall must not publish this port outside the internal network.
+    port: ${OTP_MANAGEMENT_PORT:8081}
+    address: ${OTP_MANAGEMENT_BIND:127.0.0.1}
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db
+  metrics:
+    tags:
+      application: otp-service
+      role: ${otp.role:unset}

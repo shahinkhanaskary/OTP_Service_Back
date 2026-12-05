@@ -1,0 +1,11 @@
+# Local development against deploy/compose/compose.dev.yml (activate with SPRING_PROFILES_ACTIVE=dev).
+# The dev PostgreSQL bootstrap user is used only until the M1 role-separation scripts exist.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/otp
+    username: otp_dev_admin
+    password: otp_dev_only_change_me
+
+logging:
+  level:
+    gov.mcit.otp: DEBUG

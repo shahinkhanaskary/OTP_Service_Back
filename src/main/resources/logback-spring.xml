@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- FR-OBS-002 / FR-OBS-003: one JSON object per line on stdout, every value redacted by the layout.
+     Log levels still come from Spring (logging.level.*). -->
+<configuration>
+  <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+      <layout class="gov.mcit.otp.observability.logging.MaskingJsonLayout">
+        <role>${OTP_ROLE:-unset}</role>
+      </layout>
+    </encoder>
+  </appender>
+
+  <root level="INFO">
+    <appender-ref ref="JSON"/>
+  </root>
+</configuration>

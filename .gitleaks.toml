@@ -1,0 +1,7 @@
+# Secret scanning (NFR-SEC, plan P0). Dev-only placeholder credentials in the dev Compose file are allow-listed.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "dev-only placeholder credentials"
+paths = ['''deploy/compose/compose\.dev\.yml''']

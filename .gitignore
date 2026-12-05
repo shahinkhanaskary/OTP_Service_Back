@@ -1,0 +1,10 @@
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+# secrets never enter the repository (CON-12, NFR-SEC)
+*.env
+!deploy/compose/dev.env.example
+secrets/
+.mvn/wrapper/maven-wrapper.jar
